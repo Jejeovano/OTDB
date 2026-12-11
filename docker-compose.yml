@@ -1,0 +1,23 @@
+services:
+  otdb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: otdb
+    ports:
+      - "8080:8080"
+    environment:
+      OTDB_BIND_ADDR: "0.0.0.0:8080"
+      OTDB_DATA_DIR: "/data"
+      OTDB_STATIC_DIR: "/app/static"
+      OTDB_SECRET_KEY: "${OTDB_SECRET_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}"
+      OTDB_BYPASS_STARTER_LOCK: "${OTDB_BYPASS_STARTER_LOCK:-false}"
+      RUST_LOG: "${RUST_LOG:-info}"
+    volumes:
+      - otdb_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  otdb_data:

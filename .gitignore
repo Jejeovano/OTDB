@@ -1,0 +1,31 @@
+# Workspace & Agent Tooling Safeguards
+/.agents
+/test
+/.codegraph
+/.github
+
+# Build & Dependencies
+/backend/target
+/frontend/node_modules
+/frontend/dist
+/frontend/.vite
+*.tsbuildinfo
+*.log
+
+# Environment, Secrets & Local Data
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+/data
+/backups
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+/backend/data
