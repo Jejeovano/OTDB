@@ -137,50 +137,6 @@ Open **http://localhost:8080** in your browser.
 
 ---
 
-## Environment Variables
-
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `OTDB_SECRET_KEY` | Ephemeral dev key (warned) | 64-char hex, 32-byte base64, or `>=16`-char passphrase for **AES-256-GCM** credential encryption. **Always set in production.** |
-| `OTDB_DATA_DIR` | `./data` | Directory where `otdb_meta.db` and local metadata files are stored. |
-| `OTDB_BIND_ADDR` | `0.0.0.0:8080` | Host and port the Axum server binds to. |
-| `OTDB_STATIC_DIR` | `../frontend/dist` | Path to built frontend assets served in single-server mode. |
-| `RUST_LOG` | `info,otdb_server=debug` | Log level filter for `tracing-subscriber`. |
-
----
-
-## Project Structure
-
-```text
-OTDB/
-├── backend/
-│   ├── Cargo.toml              # Rust dependencies & release profile
-│   └── src/
-│       ├── api/                # Axum REST & SSE route handlers
-│       ├── copy/               # Same-engine cloner & schema diff generator
-│       ├── core/               # NormalizedSchema IR, CanonicalValue, identifiers
-│       ├── db/                 # SQLite metadata store & repositories
-│       ├── drivers/            # PostgreSQL, MySQL/MariaDB, SQLite drivers
-│       ├── jobs/               # Background job manager & SSE event hub
-│       ├── migration/          # Planner, topo sort, type mapper, transforms, worker
-│       ├── query/              # SQL executor, exporter, Magic Query search
-│       └── security/           # AES-256-GCM crypto, SSH tunnel, read-only & SQL guards
-├── frontend/
-│   ├── package.json            # React 19, Vite, Tailwind CSS v4, TanStack, CodeMirror 6
-│   └── src/
-│       ├── components/         # AppShell & shared layout components
-│       ├── features/           # Connections, Copy, Jobs, Migrate, SQL/Magic/Advanced Query
-│       ├── hooks/              # SSE job event hooks
-│       └── lib/                # API client & utilities
-├── .env.example                # Environment variable template
-├── setup.ps1                   # Windows automated setup script
-├── setup.sh                    # Linux / macOS automated setup script
-├── NOTICE                      # Attribution & copyright notice (Apache 2.0 §4d)
-└── LICENSE                     # Apache License 2.0
-```
-
----
-
 ## Verification & Quality Checks
 
 Run these commands to verify the backend and frontend builds:
