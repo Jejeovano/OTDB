@@ -106,11 +106,10 @@ Run the backend and frontend in two separate terminals:
 ```bash
 cd backend
 cargo run
-```
-Or with auto-reload on Rust file changes (install once via `cargo install cargo-watch`):
-```bash
-cd backend
+# Or with auto-reload on Rust file changes (install once via `cargo install cargo-watch`)
 cargo watch -x run
+# if get locked while backing up database
+cargo watch -i "data/**" -i "*.db*" -x run
 ```
 
 **Terminal 2 — Frontend Vite Dev Server (`http://localhost:5173`):**
