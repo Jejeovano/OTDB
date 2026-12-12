@@ -21,7 +21,7 @@ export function PageHeader({
 
   return (
     <header className="flex min-h-[69px] shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/70 px-3 py-3 sm:px-5">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2.5 gap-y-2">
         {collapsed && (
           <button
             type="button"
@@ -33,16 +33,16 @@ export function PageHeader({
             <PanelLeftOpen className="h-4 w-4" />
           </button>
         )}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-500/30">
             <Icon className="h-4 w-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-sm font-semibold leading-tight text-white">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-[11px] leading-tight text-slate-400">
+              <p className="break-words text-[11px] leading-tight text-slate-400">
                 {subtitle}
               </p>
             )}

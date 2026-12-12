@@ -1234,6 +1234,7 @@ export function AdvancedSqlQueryPage() {
               result={result}
               isReadOnly={true}
               editableTable={null}
+              executedSql="SELECT"
               onExport={(fmt) => exportMutation.mutate(fmt)}
               onPreviewDml={() => {}}
               isExporting={exportMutation.isPending}

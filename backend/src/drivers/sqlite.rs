@@ -221,6 +221,30 @@ impl DatabaseDriver for SqliteDriver {
             .ok()
             .flatten();
 
+            let stat1_row: Option<String> = sqlx::query_scalar(
+                "SELECT stat FROM sqlite_stat1 WHERE tbl = ? LIMIT 1",
+            )
+            .bind(&table_name)
+            .fetch_optional(&self.pool)
+            .await
+            .ok()
+            .flatten();
+
+            let row_count_estimate: Option<i64> = stat1_row
+                .and_then(|s| s.split_whitespace().next().and_then(|n| n.parse::<i64>().ok()));
+
+            let row_count_estimate = match row_count_estimate {
+                Some(count) => Some(count),
+                None => {
+                    let count_sql = format!("SELECT COUNT(*) FROM {quoted}");
+                    sqlx::query_scalar::<_, i64>(&count_sql)
+                        .fetch_optional(&self.pool)
+                        .await
+                        .ok()
+                        .flatten()
+                }
+            };
+
             let auto_increment_value = sqlite_seq_map.get(&table_name).copied();
             tables.push(NormalizedTable {
                 schema: "main".to_string(),
@@ -229,7 +253,7 @@ impl DatabaseDriver for SqliteDriver {
                 primary_key,
                 foreign_keys: fk_grouped.into_values().collect(),
                 indexes,
-                row_count_estimate: None,
+                row_count_estimate,
                 size_bytes,
                 auto_increment_value,
                 charset: Some("UTF-8".to_string()),

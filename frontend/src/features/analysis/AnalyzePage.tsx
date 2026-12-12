@@ -237,8 +237,10 @@ export function AnalyzePage() {
                 </span>
               </div>
               <div className="mt-1 text-[11px] text-slate-400">
-                {formatInteger(activeReport.summary.total_tables)} tables ·{" "}
-                {formatInteger(activeReport.summary.total_indexes)} indexes
+                {formatInteger(activeReport.summary.total_tables)}{" "}
+                {activeReport.summary.total_tables === 1 ? "table" : "tables"} ·{" "}
+                {formatInteger(activeReport.summary.total_indexes)}{" "}
+                {activeReport.summary.total_indexes === 1 ? "index" : "indexes"}
               </div>
             </div>
 
@@ -438,7 +440,8 @@ export function AnalyzePage() {
                     {item.database_name ?? "default"}
                   </span>
                   <span className="text-slate-400">
-                    {formatInteger(item.findings_count)} findings
+                    {formatInteger(item.findings_count)}{" "}
+                    {item.findings_count === 1 ? "finding" : "findings"}
                   </span>
                   <span className="text-slate-500">
                     {new Date(item.created_at).toLocaleString()}

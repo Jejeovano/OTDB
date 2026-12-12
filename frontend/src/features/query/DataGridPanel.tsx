@@ -38,6 +38,24 @@ interface DataGridPanelProps {
   onPreviewDml: (ops: DmlOperation[]) => void;
   isExporting: boolean;
   allowInsert?: boolean;
+  executedSql?: string;
+}
+
+function isRowReturningSql(sql?: string): boolean {
+  if (!sql) return false;
+  const cleaned = sql
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/--[^\r\n]*/g, " ")
+    .trimStart()
+    .toUpperCase();
+  return (
+    cleaned.startsWith("SELECT") ||
+    cleaned.startsWith("WITH") ||
+    cleaned.startsWith("SHOW") ||
+    cleaned.startsWith("PRAGMA") ||
+    cleaned.startsWith("EXPLAIN") ||
+    cleaned.startsWith("VALUES")
+  );
 }
 
 interface GridRowRecord {
@@ -159,6 +177,7 @@ export function DataGridPanel({
   onPreviewDml,
   isExporting,
   allowInsert = true,
+  executedSql,
 }: DataGridPanelProps) {
   const isSmallScreen = useIsSmallScreen();
   const [viewMode, setViewMode] = useState<"card" | "table">(() =>
@@ -219,8 +238,8 @@ export function DataGridPanel({
     if (!result) return [];
     return result.rows.map((rowArr, rowIdx) => {
       const rec: GridRowRecord = { __rowIndex: rowIdx };
-      result.columns.forEach((col, colIdx) => {
-        rec[col.name] = rowArr[colIdx] ?? null;
+      result.columns.forEach((_col, colIdx) => {
+        rec[`col_${colIdx}`] = rowArr[colIdx] ?? null;
       });
       return rec;
     });
@@ -228,24 +247,29 @@ export function DataGridPanel({
 
   const columns = useMemo<ColumnDef<GridRowRecord>[]>(() => {
     if (!result) return [];
-    const baseCols: ColumnDef<GridRowRecord>[] = result.columns.map((col) => ({
-      id: col.name,
-      accessorFn: (row) => row[col.name],
-      header: () => (
-        <div className="flex items-center gap-1.5">
-          <span className="truncate font-semibold text-slate-200">
-            {col.name}
-          </span>
-          <span className="text-[10px] font-normal text-slate-500">
-            {col.type_name}
-          </span>
-        </div>
-      ),
-      cell: ({ row }) => {
-        const rowIdx = row.original.__rowIndex;
-        const stagedRow = stagedUpdates[rowIdx];
-        const hasStaged = stagedRow && col.name in stagedRow;
-        const val = hasStaged ? stagedRow[col.name] : row.original[col.name];
+    const baseCols: ColumnDef<GridRowRecord>[] = result.columns.map(
+      (col, colIdx) => {
+        const colKey = `col_${colIdx}`;
+        return {
+          id: colKey,
+          accessorFn: (row) => row[colKey],
+          header: () => (
+            <div className="flex items-center gap-1.5">
+              <span className="truncate font-semibold text-slate-200">
+                {col.name}
+              </span>
+              <span className="text-[10px] font-normal text-slate-500">
+                {col.type_name}
+              </span>
+            </div>
+          ),
+          cell: ({ row }) => {
+            const rowIdx = row.original.__rowIndex;
+            const stagedRow = stagedUpdates[rowIdx];
+            const hasStaged = stagedRow && col.name in stagedRow;
+            const val = hasStaged
+              ? stagedRow[col.name]
+              : row.original[colKey];
 
         const inputKind = getTemporalInputKind(col.type_name);
         if (
@@ -307,9 +331,11 @@ export function DataGridPanel({
           >
             {formatCellValue(val)}
           </div>
-        );
-      },
-    }));
+            );
+          },
+        };
+      }
+    );
 
     if (result.columns.length > 0) {
       baseCols.unshift({
@@ -539,9 +565,11 @@ export function DataGridPanel({
               ? `${formatNumber(rows.length)} row${rows.length === 1 ? "" : "s"}${
                   result.truncated ? " (limit reached)" : ""
                 }`
-              : `${formatNumber(result.rows_affected)} row${
-                  result.rows_affected === 1 ? "" : "s"
-                } affected`}
+              : isRowReturningSql(executedSql)
+                ? "0 rows returned"
+                : `${formatNumber(result.rows_affected)} row${
+                    result.rows_affected === 1 ? "" : "s"
+                  } affected`}
           </span>
           <span className="text-slate-500">{formatDuration(result.duration_ms)}</span>
           {canEdit && (
@@ -746,8 +774,11 @@ export function DataGridPanel({
       {/* Virtualized Table (Desktop) / Card List (Small Screens) */}
       {result.columns.length === 0 ? (
         <div className="flex flex-1 items-center justify-center p-4 text-center text-xs text-emerald-400">
-          Statement executed successfully ({formatNumber(result.rows_affected)} rows
-          affected in {formatDuration(result.duration_ms)}).
+          {isRowReturningSql(executedSql)
+            ? `Query returned 0 rows in ${formatDuration(result.duration_ms)}.`
+            : `Statement executed successfully (${formatNumber(result.rows_affected)} row${
+                result.rows_affected === 1 ? "" : "s"
+              } affected in ${formatDuration(result.duration_ms)}).`}
         </div>
       ) : viewMode === "card" ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -809,12 +840,15 @@ export function DataGridPanel({
                 className="h-6 max-w-[160px] rounded border border-slate-700 bg-slate-900 px-1.5 text-[11px] text-slate-200 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="">Default order</option>
-                {result.columns.map((col) => (
-                  <optgroup key={col.name} label={col.name}>
-                    <option value={`${col.name}:asc`}>{col.name} (A-Z)</option>
-                    <option value={`${col.name}:desc`}>{col.name} (Z-A)</option>
-                  </optgroup>
-                ))}
+                {result.columns.map((col, colIdx) => {
+                  const colKey = `col_${colIdx}`;
+                  return (
+                    <optgroup key={colKey} label={col.name}>
+                      <option value={`${colKey}:asc`}>{col.name} (A-Z)</option>
+                      <option value={`${colKey}:desc`}>{col.name} (Z-A)</option>
+                    </optgroup>
+                  );
+                })}
               </select>
             </div>
           </div>
@@ -930,11 +964,12 @@ export function DataGridPanel({
 
                         {/* Card Fields */}
                         <div className="space-y-2">
-                          {result.columns.map((col) => {
+                          {result.columns.map((col, colIdx) => {
+                            const colKey = `col_${colIdx}`;
                             const hasStaged = stagedRow && col.name in stagedRow;
                             const val = hasStaged
                               ? stagedRow[col.name]
-                              : row.original[col.name];
+                              : row.original[colKey];
                             const inputKind = getTemporalInputKind(col.type_name);
                             const isEditing =
                               editingCell !== null &&
@@ -944,7 +979,7 @@ export function DataGridPanel({
 
                             return (
                               <div
-                                key={col.name}
+                                key={colKey}
                                 className="flex flex-col gap-0.5 rounded bg-slate-950/50 px-2.5 py-1.5"
                               >
                                 <div className="flex items-center justify-between gap-2">

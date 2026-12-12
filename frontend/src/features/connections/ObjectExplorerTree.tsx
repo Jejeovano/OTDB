@@ -84,7 +84,7 @@ export function ObjectExplorerTree({
         <FolderTree className="mb-3 h-10 w-10 text-slate-700" />
         <p className="text-sm font-medium text-slate-300">Object Explorer</p>
         <p className="mt-1 max-w-xs text-xs">
-          Select a connection on the left and click Inspect Schema to browse tables, columns,
+          Select a connection and click Inspect Schema to browse tables, columns,
           keys, indexes, and sequences.
         </p>
       </div>
@@ -111,9 +111,11 @@ export function ObjectExplorerTree({
             {schema.default_collation && (
               <span>• {schema.default_collation}</span>
             )}
-            <span>• {formatNumber(allTables.length)} tables</span>
             <span>
-              • {hasRows ? `${formatNumber(totalRows)} rows` : "— rows"}
+              • {formatNumber(allTables.length)} table{allTables.length === 1 ? "" : "s"}
+            </span>
+            <span>
+              • {hasRows ? `${formatNumber(totalRows)} row${totalRows === 1 ? "" : "s"}` : "— rows"}
             </span>
             <span>• {hasSize ? formatBytes(totalSize) : "—"}</span>
           </div>

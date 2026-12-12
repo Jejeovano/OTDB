@@ -289,9 +289,10 @@ fn resolve_canonical_path(path: &Path) -> Result<PathBuf, AppError> {
     }
 
     if normalized.exists() {
-        return std::fs::canonicalize(&normalized).map_err(|e| {
+        let canonical = std::fs::canonicalize(&normalized).map_err(|e| {
             AppError::Validation(format!("failed to resolve path '{}': {e}", path.display()))
-        });
+        })?;
+        return Ok(strip_windows_verbatim_prefix(canonical));
     }
 
     // Walk up until we find an existing ancestor to canonicalize (resolving symlinks)
@@ -309,9 +310,10 @@ fn resolve_canonical_path(path: &Path) -> Result<PathBuf, AppError> {
     }
 
     let mut base = if cursor.exists() {
-        std::fs::canonicalize(cursor).map_err(|e| {
+        let canonical = std::fs::canonicalize(cursor).map_err(|e| {
             AppError::Validation(format!("failed to resolve path '{}': {e}", path.display()))
-        })?
+        })?;
+        strip_windows_verbatim_prefix(canonical)
     } else {
         normalized
     };
@@ -321,6 +323,20 @@ fn resolve_canonical_path(path: &Path) -> Result<PathBuf, AppError> {
     }
 
     Ok(base)
+}
+
+fn strip_windows_verbatim_prefix(path: PathBuf) -> PathBuf {
+    #[cfg(windows)]
+    {
+        let s = path.to_string_lossy();
+        if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
+            return PathBuf::from(format!(r"\\{rest}"));
+        }
+        if let Some(rest) = s.strip_prefix(r"\\?\") {
+            return PathBuf::from(rest);
+        }
+    }
+    path
 }
 
 #[cfg(test)]

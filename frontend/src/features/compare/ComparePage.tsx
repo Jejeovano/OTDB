@@ -21,6 +21,7 @@ import {
 import { Fragment, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { PageHeader } from "../../components/layout/PageHeader";
+import { ModalShell } from "../../components/ui/ModalShell";
 import { api } from "../../lib/apiClient";
 import { formatNumber } from "../../lib/formatNumber";
 import type {
@@ -111,7 +112,7 @@ function ColumnDetailRow({ col }: { col: ColumnComparison }) {
       </td>
       <td className="px-3 py-2">
         <span
-          className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}
+          className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}
         >
           {badge.label}
         </span>
@@ -348,7 +349,7 @@ function ExpandedTableDetails({ table }: { table: TableComparison }) {
                     </td>
                     <td className="px-3 py-2">
                       <span
-                        className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}
+                        className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}
                       >
                         {badge.label}
                       </span>
@@ -521,13 +522,13 @@ function ManualTableCopyModal({
     : dropExisting;
 
   return (
-    <div
+    <ModalShell
+      onClose={onClose}
+      ariaLabel="Copy Table Manually"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-      onClick={onClose}
     >
       <div
         className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
           <div className="flex items-center gap-2">
@@ -539,6 +540,7 @@ function ManualTableCopyModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close modal"
             className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -708,7 +710,7 @@ function ManualTableCopyModal({
           )}
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -1123,7 +1125,7 @@ export function ComparePage() {
                           <td className="px-4 py-3">
                             <div className="flex flex-col items-start gap-1">
                               <span
-                                className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}
+                                className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}
                               >
                                 {badge.label}
                               </span>

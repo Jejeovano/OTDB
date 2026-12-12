@@ -299,7 +299,8 @@ export function RedundancyPage() {
 
         {report && (
           <span className="ml-auto text-xs text-slate-400">
-            Showing {filteredFindings.length} of {report.findings.length} findings
+            Showing {filteredFindings.length} of {report.findings.length}{" "}
+            {report.findings.length === 1 ? "finding" : "findings"}
           </span>
         )}
       </div>

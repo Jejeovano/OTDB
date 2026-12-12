@@ -261,7 +261,7 @@ pub fn build_router(state: AppState, static_dir: &Path) -> Router {
         ));
 
     let index_html = static_dir.join("index.html");
-    let spa_service = ServeDir::new(static_dir).not_found_service(ServeFile::new(index_html));
+    let spa_service = ServeDir::new(static_dir).fallback(ServeFile::new(index_html));
 
     Router::new()
         .nest("/api", api)

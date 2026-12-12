@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { ModalShell } from "../../components/ui/ModalShell";
 import {
   CheckCircle2,
   Download,
@@ -149,10 +150,9 @@ export function ConnectionVaultBackupModal({ onClose }: ConnectionVaultBackupMod
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Encrypted Connection Vault Backup & Restore"
+    <ModalShell
+      onClose={onClose}
+      ariaLabel="Encrypted Connection Vault Backup & Restore"
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm"
     >
       <div className="my-auto w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
@@ -387,6 +387,6 @@ export function ConnectionVaultBackupModal({ onClose }: ConnectionVaultBackupMod
           </div>
         )}
       </div>
-    </div>
+    </ModalShell>
   );
 }

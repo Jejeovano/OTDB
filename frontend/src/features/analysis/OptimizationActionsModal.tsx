@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Lock, Play, ShieldAlert, X } from "lucide-react";
+import { ModalShell } from "../../components/ui/ModalShell";
 import { ApiError, api } from "../../lib/apiClient";
 import { formatInteger } from "../../lib/formatNumber";
 import type { EngineKind } from "../../types/api";
@@ -78,7 +79,11 @@ export function OptimizationActionsModal({
         : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
+    <ModalShell
+      onClose={onClose}
+      ariaLabel={title}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+    >
       <div className="w-full max-w-2xl rounded-xl border border-slate-800 bg-slate-900 shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
           <div>
@@ -90,6 +95,7 @@ export function OptimizationActionsModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close modal"
             className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -192,6 +198,6 @@ export function OptimizationActionsModal({
           )}
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 }

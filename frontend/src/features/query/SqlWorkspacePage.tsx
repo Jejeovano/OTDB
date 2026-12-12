@@ -754,7 +754,7 @@ export function SqlWorkspacePage() {
             setSelectedDatabase(null);
             setTableFilter("");
           }}
-          className="h-8 rounded-md border border-slate-700 bg-slate-900 px-2.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+          className="h-8 max-w-full min-w-0 truncate rounded-md border border-slate-700 bg-slate-900 px-2.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none sm:max-w-[240px]"
         >
           {connections.length === 0 && (
             <option value="">No connections configured</option>
@@ -771,7 +771,7 @@ export function SqlWorkspacePage() {
             value={selectedDatabase ?? schema.database_name}
             onChange={(e) => setSelectedDatabase(e.target.value)}
             title="Active Database"
-            className="h-8 rounded-md border border-slate-700 bg-slate-900 px-2.5 font-mono text-xs text-indigo-300 focus:border-indigo-500 focus:outline-none"
+            className="h-8 max-w-full min-w-0 truncate rounded-md border border-slate-700 bg-slate-900 px-2.5 font-mono text-xs text-indigo-300 focus:border-indigo-500 focus:outline-none sm:max-w-[260px]"
           >
             {schema.available_databases.map((db) => (
               <option key={db} value={db}>
@@ -1048,6 +1048,7 @@ export function SqlWorkspacePage() {
               result={activeTab.result}
               isReadOnly={activeConnection?.is_read_only ?? false}
               editableTable={activeTab.editableTable}
+              executedSql={activeTab.sql}
               isExporting={exportMutation.isPending}
               onExport={(format) => {
                 if (!selectedConnectionId) return;

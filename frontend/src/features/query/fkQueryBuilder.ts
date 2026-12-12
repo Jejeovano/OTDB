@@ -222,13 +222,26 @@ export function buildBlockSql(
   }
 
   const selectCols: string[] = [];
+  const usedOutputNames = new Set<string>();
   for (const node of nodes) {
     for (const col of node.selectedColumns) {
       const colRef = `${node.alias}.${quoteIdent(engine, col)}`;
       const cfg = node.columnConfigs?.[col];
       const expr = cfg?.aggregate ? `${cfg.aggregate}(${colRef})` : colRef;
-      const alias = cfg?.alias?.trim();
-      selectCols.push(alias ? `${expr} AS ${quoteIdent(engine, alias)}` : expr);
+      const explicitAlias = cfg?.alias?.trim();
+      if (explicitAlias) {
+        usedOutputNames.add(explicitAlias);
+        selectCols.push(`${expr} AS ${quoteIdent(engine, explicitAlias)}`);
+      } else if (!cfg?.aggregate && usedOutputNames.has(col)) {
+        const autoAlias = `${node.alias}_${col}`;
+        usedOutputNames.add(autoAlias);
+        selectCols.push(`${expr} AS ${quoteIdent(engine, autoAlias)}`);
+      } else {
+        if (!cfg?.aggregate) {
+          usedOutputNames.add(col);
+        }
+        selectCols.push(expr);
+      }
     }
   }
 

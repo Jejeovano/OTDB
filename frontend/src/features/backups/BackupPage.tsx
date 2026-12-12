@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ModalShell } from "../../components/ui/ModalShell";
 import {
   Archive,
   CalendarClock,
@@ -782,7 +783,11 @@ export function BackupPage() {
 
       {/* Schedule Modal */}
       {scheduleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <ModalShell
+          onClose={() => setScheduleModalOpen(false)}
+          ariaLabel={editingSchedule ? "Edit Backup Schedule" : "New Backup Schedule"}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+        >
           <div className="w-full max-w-lg rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">
@@ -791,6 +796,7 @@ export function BackupPage() {
               <button
                 type="button"
                 onClick={() => setScheduleModalOpen(false)}
+                aria-label="Close modal"
                 className="rounded p-1 text-slate-400 hover:bg-slate-800"
               >
                 <X className="h-4 w-4" />
@@ -1052,12 +1058,16 @@ export function BackupPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalShell>
       )}
 
       {/* Manifest Inspector Modal */}
       {inspectArchive && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <ModalShell
+          onClose={() => setInspectArchive(null)}
+          ariaLabel={`Manifest: ${inspectArchive.file_name}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+        >
           <div className="w-full max-w-2xl rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">
@@ -1066,6 +1076,7 @@ export function BackupPage() {
               <button
                 type="button"
                 onClick={() => setInspectArchive(null)}
+                aria-label="Close modal"
                 className="rounded p-1 text-slate-400 hover:bg-slate-800"
               >
                 <X className="h-4 w-4" />
@@ -1075,7 +1086,7 @@ export function BackupPage() {
               <pre>{JSON.stringify(inspectArchive.manifest, null, 2)}</pre>
             </div>
           </div>
-        </div>
+        </ModalShell>
       )}
     </div>
   );

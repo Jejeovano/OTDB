@@ -173,8 +173,10 @@ export function SameEngineCloneWizard({
       ? targetSchemaQuery.data.database_name
       : targetSchemaQuery.data?.available_databases[0] ?? "");
 
-  const allTables =
-    schemaQuery.data?.namespaces.flatMap((ns) => ns.tables) ?? [];
+  const allTables = useMemo(
+    () => schemaQuery.data?.namespaces.flatMap((ns) => ns.tables) ?? [],
+    [schemaQuery.data]
+  );
   const hasMultipleNamespaces =
     (schemaQuery.data?.namespaces.length ?? 0) > 1;
 

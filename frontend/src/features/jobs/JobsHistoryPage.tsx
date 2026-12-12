@@ -248,6 +248,8 @@ export function JobsHistoryPage() {
             <button
               type="button"
               onClick={() => void jobsQuery.refetch()}
+              aria-label="Refresh jobs"
+              title="Refresh jobs"
               className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -318,8 +320,8 @@ export function JobsHistoryPage() {
         {/* Right Live Detail */}
         <div className="flex flex-col overflow-y-auto p-6 space-y-4">
           {!selectedId ? (
-            <div className="flex h-full items-center justify-center text-sm text-slate-500">
-              Select a job from the left to inspect checkpoints and live SSE logs.
+            <div className="flex h-full items-center justify-center text-center text-sm text-slate-500">
+              Select a job from the list to inspect checkpoints and live SSE logs.
             </div>
           ) : (
             <>
