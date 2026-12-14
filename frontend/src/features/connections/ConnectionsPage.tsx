@@ -237,9 +237,14 @@ export function ConnectionsPage() {
         <div>
           <span className="font-semibold text-amber-300">SSH &amp; SSL Notice:</span>{" "}
           SSH Tunnel and SSL/TLS connection modes are implemented in the driver layer but have
-          not yet been tested against live remote targets. Verify connectivity with{" "}
-          <span className="font-medium text-amber-100">Test</span> before running migrations or
-          backups.
+          not yet been tested against live remote targets.
+        </div>
+      </div>
+      <div className="mx-4 mt-3 flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-950/25 px-3.5 py-2.5 text-xs text-amber-200">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+        <div>
+          <span className="font-semibold text-amber-300">Verify connectivity with{" "}</span>
+          <span className="font-medium text-amber-100">Test</span> before do anything.
         </div>
       </div>
 
